@@ -1,0 +1,69 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "windows", "windows", "{AF50D07C-CBCD-524F-DB50-1B7C7AC32620}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ser2Net.Windows.Core", "windows\Ser2Net.Windows.Core\Ser2Net.Windows.Core.csproj", "{E7CA03A5-2E21-4000-ADF5-B730F7BD14D9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ser2Net.Service", "windows\Ser2Net.Service\Ser2Net.Service.csproj", "{8E325A57-6209-4C85-BFF9-5AFD469089DD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ser2Net.Tray", "windows\Ser2Net.Tray\Ser2Net.Tray.csproj", "{A30F56B3-3923-4461-9B53-B51E9372C8AB}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
+		Release|Any CPU = Release|Any CPU
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{E7CA03A5-2E21-4000-ADF5-B730F7BD14D9}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{E7CA03A5-2E21-4000-ADF5-B730F7BD14D9}.Debug|Any CPU.Build.0 = Debug|x64
+		{E7CA03A5-2E21-4000-ADF5-B730F7BD14D9}.Debug|x64.ActiveCfg = Debug|x64
+		{E7CA03A5-2E21-4000-ADF5-B730F7BD14D9}.Debug|x64.Build.0 = Debug|x64
+		{E7CA03A5-2E21-4000-ADF5-B730F7BD14D9}.Debug|x86.ActiveCfg = Debug|x64
+		{E7CA03A5-2E21-4000-ADF5-B730F7BD14D9}.Debug|x86.Build.0 = Debug|x64
+		{E7CA03A5-2E21-4000-ADF5-B730F7BD14D9}.Release|Any CPU.ActiveCfg = Release|x64
+		{E7CA03A5-2E21-4000-ADF5-B730F7BD14D9}.Release|Any CPU.Build.0 = Release|x64
+		{E7CA03A5-2E21-4000-ADF5-B730F7BD14D9}.Release|x64.ActiveCfg = Release|x64
+		{E7CA03A5-2E21-4000-ADF5-B730F7BD14D9}.Release|x64.Build.0 = Release|x64
+		{E7CA03A5-2E21-4000-ADF5-B730F7BD14D9}.Release|x86.ActiveCfg = Release|x64
+		{E7CA03A5-2E21-4000-ADF5-B730F7BD14D9}.Release|x86.Build.0 = Release|x64
+		{8E325A57-6209-4C85-BFF9-5AFD469089DD}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{8E325A57-6209-4C85-BFF9-5AFD469089DD}.Debug|Any CPU.Build.0 = Debug|x64
+		{8E325A57-6209-4C85-BFF9-5AFD469089DD}.Debug|x64.ActiveCfg = Debug|x64
+		{8E325A57-6209-4C85-BFF9-5AFD469089DD}.Debug|x64.Build.0 = Debug|x64
+		{8E325A57-6209-4C85-BFF9-5AFD469089DD}.Debug|x86.ActiveCfg = Debug|x64
+		{8E325A57-6209-4C85-BFF9-5AFD469089DD}.Debug|x86.Build.0 = Debug|x64
+		{8E325A57-6209-4C85-BFF9-5AFD469089DD}.Release|Any CPU.ActiveCfg = Release|x64
+		{8E325A57-6209-4C85-BFF9-5AFD469089DD}.Release|Any CPU.Build.0 = Release|x64
+		{8E325A57-6209-4C85-BFF9-5AFD469089DD}.Release|x64.ActiveCfg = Release|x64
+		{8E325A57-6209-4C85-BFF9-5AFD469089DD}.Release|x64.Build.0 = Release|x64
+		{8E325A57-6209-4C85-BFF9-5AFD469089DD}.Release|x86.ActiveCfg = Release|x64
+		{8E325A57-6209-4C85-BFF9-5AFD469089DD}.Release|x86.Build.0 = Release|x64
+		{A30F56B3-3923-4461-9B53-B51E9372C8AB}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{A30F56B3-3923-4461-9B53-B51E9372C8AB}.Debug|Any CPU.Build.0 = Debug|x64
+		{A30F56B3-3923-4461-9B53-B51E9372C8AB}.Debug|x64.ActiveCfg = Debug|x64
+		{A30F56B3-3923-4461-9B53-B51E9372C8AB}.Debug|x64.Build.0 = Debug|x64
+		{A30F56B3-3923-4461-9B53-B51E9372C8AB}.Debug|x86.ActiveCfg = Debug|x64
+		{A30F56B3-3923-4461-9B53-B51E9372C8AB}.Debug|x86.Build.0 = Debug|x64
+		{A30F56B3-3923-4461-9B53-B51E9372C8AB}.Release|Any CPU.ActiveCfg = Release|x64
+		{A30F56B3-3923-4461-9B53-B51E9372C8AB}.Release|Any CPU.Build.0 = Release|x64
+		{A30F56B3-3923-4461-9B53-B51E9372C8AB}.Release|x64.ActiveCfg = Release|x64
+		{A30F56B3-3923-4461-9B53-B51E9372C8AB}.Release|x64.Build.0 = Release|x64
+		{A30F56B3-3923-4461-9B53-B51E9372C8AB}.Release|x86.ActiveCfg = Release|x64
+		{A30F56B3-3923-4461-9B53-B51E9372C8AB}.Release|x86.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{E7CA03A5-2E21-4000-ADF5-B730F7BD14D9} = {AF50D07C-CBCD-524F-DB50-1B7C7AC32620}
+		{8E325A57-6209-4C85-BFF9-5AFD469089DD} = {AF50D07C-CBCD-524F-DB50-1B7C7AC32620}
+		{A30F56B3-3923-4461-9B53-B51E9372C8AB} = {AF50D07C-CBCD-524F-DB50-1B7C7AC32620}
+	EndGlobalSection
+EndGlobal

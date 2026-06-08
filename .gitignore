@@ -1,0 +1,14 @@
+# Local build output
+/_deps/
+/_stage/
+/build-*/
+/dist/
+/windows/**/bin/
+/windows/**/obj/
+
+# Submodule checkout
+
+# IDE/user-local settings
+/.vscode/
+*.user
+*.suo
