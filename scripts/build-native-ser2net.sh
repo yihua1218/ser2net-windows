@@ -11,7 +11,7 @@ stage_dir="$root_dir/_stage/windows-ucrt64"
 build_dir="$root_dir/build-ucrt64"
 dist_dir="$root_dir/dist/Ser2Net"
 
-if [ ! -d "$ser2net_dir/.git" ]; then
+if ! git -C "$ser2net_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     echo "Ser2Net source is missing at $ser2net_dir" >&2
     echo "Run: git submodule update --init --recursive" >&2
     exit 2
@@ -87,3 +87,4 @@ cp "$ser2net_dir/ser2net.8" "$dist_dir/man/man8/"
 
 find "$dist_dir" -maxdepth 3 -type f | sort
 echo "Portable package prepared at $dist_dir"
+

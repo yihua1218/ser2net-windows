@@ -1,3 +1,4 @@
 [submodule "external/ser2net"]
 	path = external/ser2net
-	url = ../ser2net
+	url = https://github.com/cminyard/ser2net.git
+	branch = master

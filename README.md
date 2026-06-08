@@ -8,7 +8,7 @@ This repository contains the Windows distribution layer for Ser2Net:
 - Inno Setup installer
 - GitHub Actions workflow for framework-dependent and self-contained packages
 
-The upstream Ser2Net C source is kept as a Git submodule at `external/ser2net`.
+The upstream Ser2Net C source is kept as a Git submodule at `external/ser2net`, sourced from `https://github.com/cminyard/ser2net.git`.
 
 ## Repository Layout
 
@@ -33,6 +33,16 @@ For an existing clone:
 git submodule update --init --recursive
 ```
 
+
+## Updating Upstream Ser2Net
+
+The submodule is configured to track upstream `master`, but builds use the pinned gitlink commit recorded by this repository. To update the native Ser2Net source intentionally:
+
+```sh
+git submodule update --remote external/ser2net
+git add external/ser2net .gitmodules
+git commit -m "Update upstream Ser2Net submodule"
+```
 ## Build Model
 
 The CI workflow builds native `ser2net.exe` from `external/ser2net`, stages it into `dist/Ser2Net`, then publishes the .NET Windows service and tray tools in two variants:
@@ -41,3 +51,4 @@ The CI workflow builds native `ser2net.exe` from `external/ser2net`, stages it i
 - self-contained: bundles the .NET runtime
 
 Both variants are packaged as Inno Setup installers and portable zip files.
+
