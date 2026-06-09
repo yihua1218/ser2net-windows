@@ -12,7 +12,7 @@ MSYS2 UCRT64, autotools, GCC, libyaml, OpenSSL, gensio, and Inno Setup Compiler 
 ## Support Summary
 
 | Item                      | Assessment                                                                                                      |
-|---------------------------|-----------------------------------------------------------------------------------------------------------------|
+| ------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Windows build feasibility | Feasible, but requires MSYS2 UCRT64/MINGW64                                                                     |
 | Native MSVC build         | Not recommended; the project does not provide CMake, a Visual Studio solution, or an MSVC-compatible build flow |
 | Windows runtime form      | Standard Windows console executable, using `etc/ser2net` and `share/ser2net` relative to the exe                |
@@ -23,22 +23,22 @@ MSYS2 UCRT64, autotools, GCC, libyaml, OpenSSL, gensio, and Inno Setup Compiler 
 ## Evidence of Windows Support in the Project
 
 1. The README Windows Support section explicitly states that ser2net can be built for Windows and specifies UCRT64/MINGW64 plus `mingw-w64-x86_64-libyaml`.
-   - Source: `README.rst:315-321`
+    - Source: `README.rst:315-321`
 
 2. The README explains that Windows does not use Unix `sysconfdir` / `datarootdir`; instead it uses paths relative to the executable: `../etc/ser2net` and `../share/ser2net`.
-   - Source: `README.rst:323-325`
+    - Source: `README.rst:323-325`
 
 3. The README provides a Windows installation path configuration example and states that `ser2net.iss` can be used to create an executable installer.
-   - Source: `README.rst:327-338`
+    - Source: `README.rst:327-338`
 
 4. `ser2net.c` has `_WIN32` conditional compilation and uses `GetModuleFileNameA()` to locate the executable and derive default Windows data directories.
-   - Source: `ser2net.c:88-116`
+    - Source: `ser2net.c:88-116`
 
 5. `ser2net.c` wraps syslog, pidfile cleanup, daemon detach/fork/setsid, and other POSIX behavior in `#ifndef WIN32`, avoiding direct use of these Unix-only APIs in Windows builds.
-   - Source: `ser2net.c:260-287`, `ser2net.c:527-577`
+    - Source: `ser2net.c:260-287`, `ser2net.c:527-577`
 
 6. `ser2net.iss` already existed and packaged `ser2net.exe` plus `libyaml-0-2.dll` into `{app}/bin`, while adding that path to PATH.
-   - Source: `ser2net.iss:8-9`, `ser2net.iss:36-38`
+    - Source: `ser2net.iss:8-9`, `ser2net.iss:36-38`
 
 ## Build System and Dependencies
 
@@ -163,8 +163,8 @@ ldd $HOME/install/Ser2Net/bin/ser2net.exe
 %YAML 1.1
 ---
 connection: &com-test
-  accepter: tcp,3001
-  connector: serialdev,COM3,115200N81
+    accepter: tcp,3001
+    connector: serialdev,COM3,115200N81
 ```
 
 7. Run a smoke test:

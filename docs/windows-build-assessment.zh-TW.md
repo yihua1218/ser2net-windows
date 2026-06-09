@@ -11,34 +11,34 @@
 
 ## 支援狀態摘要
 
-| 項目               | 評估                                                                               |
-|--------------------|------------------------------------------------------------------------------------|
+| 項目               | 評估                                                                                |
+| ------------------ | ----------------------------------------------------------------------------------- |
 | Windows 編譯可行性 | 可行，但需要 MSYS2 UCRT64/MINGW64                                                   |
-| MSVC 原生編譯      | 不建議，專案未提供 CMake、Visual Studio solution 或 MSVC 相容建置流程                |
+| MSVC 原生編譯      | 不建議，專案未提供 CMake、Visual Studio solution 或 MSVC 相容建置流程               |
 | Windows 執行形態   | 一般 Windows console executable，搭配相對於 exe 的 `etc/ser2net` 與 `share/ser2net` |
-| 安裝包             | 已提供 Inno Setup 腳本 `ser2net.iss`                                               |
+| 安裝包             | 已提供 Inno Setup 腳本 `ser2net.iss`                                                |
 | 測試完整性         | upstream 測試主要限 Linux，Windows 需要另設 smoke/integration test                  |
-| 主要風險           | gensio Windows build、DLL 打包完整性、serialdev/COM port 行為驗證                    |
+| 主要風險           | gensio Windows build、DLL 打包完整性、serialdev/COM port 行為驗證                   |
 
 ## 專案內的 Windows 支援證據
 
 1. README 的 Windows Support 段落明確表示可以為 Windows 建置，並指定 UCRT64/MINGW64 與 `mingw-w64-x86_64-libyaml`。
-   - 來源：`README.rst:315-321`
+    - 來源：`README.rst:315-321`
 
 2. README 說明 Windows 不使用 Unix 的 `sysconfdir` / `datarootdir`，改用相對於 executable 的 `../etc/ser2net` 與 `../share/ser2net`。
-   - 來源：`README.rst:323-325`
+    - 來源：`README.rst:323-325`
 
 3. README 提供 Windows 安裝路徑設定範例，並說明可透過 `ser2net.iss` 產生 executable installer。
-   - 來源：`README.rst:327-338`
+    - 來源：`README.rst:327-338`
 
 4. `ser2net.c` 內有 `_WIN32` 條件編譯，使用 `GetModuleFileNameA()` 取得執行檔位置，用來推導 Windows 預設資料目錄。
-   - 來源：`ser2net.c:88-116`
+    - 來源：`ser2net.c:88-116`
 
 5. `ser2net.c` 將 syslog、pidfile cleanup、daemon detach/fork/setsid 等 POSIX 行為包在 `#ifndef WIN32` 內，避免 Windows build 直接碰到這些 Unix-only API。
-   - 來源：`ser2net.c:260-287`, `ser2net.c:527-577`
+    - 來源：`ser2net.c:260-287`, `ser2net.c:527-577`
 
 6. `ser2net.iss` 已存在，會打包 `ser2net.exe` 與 `libyaml-0-2.dll` 到 `{app}/bin`，並加入 PATH。
-   - 來源：`ser2net.iss:8-9`, `ser2net.iss:36-38`
+    - 來源：`ser2net.iss:8-9`, `ser2net.iss:36-38`
 
 ## 建置系統與相依性
 
@@ -163,8 +163,8 @@ ldd $HOME/install/Ser2Net/bin/ser2net.exe
 %YAML 1.1
 ---
 connection: &com-test
-  accepter: tcp,3001
-  connector: serialdev,COM3,115200N81
+    accepter: tcp,3001
+    connector: serialdev,COM3,115200N81
 ```
 
 7. 執行 smoke test：

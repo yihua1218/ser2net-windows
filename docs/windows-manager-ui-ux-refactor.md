@@ -20,52 +20,52 @@ The refactor should make the product behave like an operational console:
 
 Primary personas:
 
-| Persona | Need | UI implication |
-|---------|------|----------------|
-| Embedded engineer | Quickly map a known USB console to a fixed TCP port | Prioritize device list, mapping table, drag-to-create, and clear service state |
-| Lab operator | See which consoles are live before handing access to others | Use badges, status summary, and resolved COM/TCP visibility |
-| AI agent / automation | Generate repeatable config and detect conflicts | Keep a commandable state model and reserve an Automation panel |
-| New user | Understand the required operation order | Add workflow stepper and disable actions until prerequisites are met |
+| Persona               | Need                                                        | UI implication                                                                 |
+| --------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Embedded engineer     | Quickly map a known USB console to a fixed TCP port         | Prioritize device list, mapping table, drag-to-create, and clear service state |
+| Lab operator          | See which consoles are live before handing access to others | Use badges, status summary, and resolved COM/TCP visibility                    |
+| AI agent / automation | Generate repeatable config and detect conflicts             | Keep a commandable state model and reserve an Automation panel                 |
+| New user              | Understand the required operation order                     | Add workflow stepper and disable actions until prerequisites are met           |
 
 Current pain points and design responses:
 
-| Pain point | Refactor response |
-|------------|-------------------|
-| Too many equal-priority actions | Keep only Refresh Devices, Save, and Restart Service in the main toolbar |
-| Mapping workflow is unclear | Add a four-step workflow strip and contextual empty states |
-| Important status is hard to see | Add status badges and a right-side service status panel |
-| Configuration panel is too small | Promote the mapping editor to the center panel |
+| Pain point                         | Refactor response                                                         |
+| ---------------------------------- | ------------------------------------------------------------------------- |
+| Too many equal-priority actions    | Keep only Refresh Devices, Save, and Restart Service in the main toolbar  |
+| Mapping workflow is unclear        | Add a four-step workflow strip and contextual empty states                |
+| Important status is hard to see    | Add status badges and a right-side service status panel                   |
+| Configuration panel is too small   | Promote the mapping editor to the center panel                            |
 | New users do not know the sequence | Make the workflow strip and primary buttons reflect the required sequence |
 
 ## 2. Wireframe Mockup
 
 ```text
-┌────────────────────────────────────────────────────────────────────────────────────────────┐
-│ Ser2Net Manager                                      [Refresh Devices] [Save] [Restart] Tools│
-├────────────────────────────────────────────────────────────────────────────────────────────┤
+┌───────────────────────────────────────────────────────────────────────────────────────────────┐
+│ Ser2Net Manager                                      [Refresh Devices] [Save] [Restart] Tools │
+├───────────────────────────────────────────────────────────────────────────────────────────────┤
 │ 1 Detect USB Devices  →  2 Create/Edit Mapping  →  3 Save Configuration  →  4 Restart Service │
-├───────────────────────┬──────────────────────────────────────────┬─────────────────────────┤
-│ Detected USB Devices  │ Mapping Configuration Editor              │ Active Service Status   │
-│                       │                                          │                         │
-│ Search/filter         │ Mappings                                 │ Service: ● Running      │
-│ ┌───────────────────┐ │ ┌──────────────────────────────────────┐ │ Config: up to date      │
-│ │ COM4  USB Serial  │ │ │ ● rack-1-console  COM4 → TCP 3001   │ │ ser2net.exe: running    │
-│ │ FTDI UART         │ │ │   RFC2217  115200  Enabled          │ │ Last restart: 10:42     │
-│ │ S/N A50285BI      │ │ ├──────────────────────────────────────┤ │                         │
-│ │ VID/PID 0403/6001 │ │ │ ● com7-console    COM7 → TCP 3002   │ │ Active endpoints        │
-│ └───────────────────┘ │ │   Telnet   115200  Enabled          │ │ 3001 rack-1-console    │
-│                       │ └──────────────────────────────────────┘ │ 3002 com7-console      │
-│ ┌───────────────────┐ │                                          │                         │
-│ │ COM7  USB Serial  │ │ Selected Mapping                         │ Warnings                │
-│ │ no serial number  │ │ Alias        [rack-1-console          ]  │ none                    │
-│ │ USB location bind │ │ TCP Port     [3001]  Protocol [RFC2217]  │                         │
-│ └───────────────────┘ │ Baud Rate    [115200] Max Clients [10]  │ Automation              │
-│                       │ Banner       [                       ]  │ Reserved for AI mapping │
-│ Drag device here  ───▶│ Enabled      [x]                         │ and MCP export          │
-│                       │ Validation: port 3001 is available       │                         │
-├───────────────────────┴──────────────────────────────────────────┴─────────────────────────┤
+├───────────────────────┬──────────────────────────────────────────┬────────────────────────────┤
+│ Detected USB Devices  │ Mapping Configuration Editor             │ Active Service Status      │
+│                       │                                          │                            │
+│ Search/filter         │ Mappings                                 │ Service: ● Running         │
+│ ┌───────────────────┐ │ ┌──────────────────────────────────────┐ │ Config: up to date         │
+│ │ COM4  USB Serial  │ │ │ ● rack-1-console  COM4 → TCP 3001    │ │ ser2net.exe: running       │
+│ │ FTDI UART         │ │ │   RFC2217  115200  Enabled           │ │ Last restart: 10:42        │
+│ │ S/N A50285BI      │ │ ├──────────────────────────────────────┤ │                            │
+│ │ VID/PID 0403/6001 │ │ │ ● com7-console    COM7 → TCP 3002    │ │ Active endpoints           │
+│ └───────────────────┘ │ │   Telnet   115200  Enabled           │ │ 3001 rack-1-console        │
+│                       │ └──────────────────────────────────────┘ │ 3002 com7-console          │
+│ ┌───────────────────┐ │                                          │                            │
+│ │ COM7  USB Serial  │ │ Selected Mapping                         │ Warnings                   │
+│ │ no serial number  │ │ Alias        [rack-1-console          ]  │ none                       │
+│ │ USB location bind │ │ TCP Port     [3001]  Protocol [RFC2217]  │                            │
+│ └───────────────────┘ │ Baud Rate    [115200] Max Clients [10]   │ Automation                 │
+│                       │ Banner       [                       ]   │ Reserved for AI mapping    │
+│ Drag device here  ───▶│ Enabled      [x]                         │ and MCP export             │
+│                       │ Validation: port 3001 is available       │                            │
+├───────────────────────┴──────────────────────────────────────────┴────────────────────────────┤
 │ Service: Running | Mappings: 3 | USB Devices: 4 | Config: C:\ProgramData\Ser2Net\...\windows.yml │
-└────────────────────────────────────────────────────────────────────────────────────────────┘
+└───────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 Narrow layout behavior:
@@ -90,55 +90,55 @@ windows/
 
 Recommended implementation stack:
 
-| Area | Recommendation |
-|------|----------------|
-| UI framework | WinUI 3 / Windows App SDK |
-| Pattern | MVVM with observable view models |
-| State | Single `ManagerWorkspaceViewModel` with derived panels |
-| Commands | `ICommand` / relay commands for Refresh, Save, Restart, Generate |
-| Validation | `INotifyDataErrorInfo` on `MappingEditorViewModel` |
-| Drag-and-drop | `ListViewBase.CanDragItems`, `Drop` handler into mapping list |
-| Status badges | `InfoBadge`, colored `Border`, or custom `StatusBadge` control |
-| Tools menu | `MenuBar` or `AppBarButton` flyout depending on final shell |
+| Area          | Recommendation                                                                |
+| ------------- | ----------------------------------------------------------------------------- |
+| UI framework  | WinUI 3 / Windows App SDK                                                     |
+| Pattern       | MVVM with observable view models                                              |
+| State         | Single `ManagerWorkspaceViewModel` with derived panels                        |
+| Commands      | `ICommand` / relay commands for Refresh, Save, Restart, Generate              |
+| Validation    | `INotifyDataErrorInfo` on `MappingEditorViewModel`                            |
+| Drag-and-drop | `ListViewBase.CanDragItems`, `Drop` handler into mapping list                 |
+| Status badges | `InfoBadge`, colored `Border`, or custom `StatusBadge` control                |
+| Tools menu    | `MenuBar` or `AppBarButton` flyout depending on final shell                   |
 | Accessibility | Named controls, keyboard order, AutomationProperties, high-contrast resources |
 
 Main flows:
 
 1. `RefreshDevicesCommand`
-   - Calls `SerialPortEnumerator.Enumerate()`.
-   - Updates `DetectedDevices`.
-   - Re-resolves mappings.
-   - Updates workflow step 1.
+    - Calls `SerialPortEnumerator.Enumerate()`.
+    - Updates `DetectedDevices`.
+    - Re-resolves mappings.
+    - Updates workflow step 1.
 
 2. `QuickCreateMappingCommand(device)`
-   - Creates a new `PortMapping`.
-   - Uses alias `${com-port-lower}-console`.
-   - Uses the next available TCP port starting at 3001.
-   - Defaults baud to 115200, protocol to RFC2217 or Telnet based on project default.
-   - Selects the new mapping in the editor.
+    - Creates a new `PortMapping`.
+    - Uses alias `${com-port-lower}-console`.
+    - Uses the next available TCP port starting at 3001.
+    - Defaults baud to 115200, protocol to RFC2217 or Telnet based on project default.
+    - Selects the new mapping in the editor.
 
 3. `SaveCommand`
-   - Validates editor fields.
-   - Writes `mappings.json`.
-   - Generates `windows.yml`.
-   - Updates mapping status to Configured or Error.
+    - Validates editor fields.
+    - Writes `mappings.json`.
+    - Generates `windows.yml`.
+    - Updates mapping status to Configured or Error.
 
 4. `RestartServiceCommand`
-   - Runs the service restart command through the existing service control path.
-   - Refreshes service state.
-   - Updates active endpoint status.
+    - Runs the service restart command through the existing service control path.
+    - Refreshes service state.
+    - Updates active endpoint status.
 
 Validation rules:
 
-| Field | Rule | Severity |
-|-------|------|----------|
-| Alias | Required, unique, YAML anchor safe | Error |
-| TCP Port | 1-65535, unique among enabled mappings, not known active by another process when detectable | Error |
-| Baud Rate | Supported integer range, default 115200 | Error |
-| Protocol | `rfc2217`, `telnet`, or supported `ser2net` accepter mode | Error |
-| Max Clients | 1-1000 | Error |
-| Match rule | USB serial/location required unless COM-only fallback is explicit | Warning or Error |
-| Enabled | Disabled mappings do not block port uniqueness unless configured to reserve ports | Info |
+| Field       | Rule                                                                                        | Severity         |
+| ----------- | ------------------------------------------------------------------------------------------- | ---------------- |
+| Alias       | Required, unique, YAML anchor safe                                                          | Error            |
+| TCP Port    | 1-65535, unique among enabled mappings, not known active by another process when detectable | Error            |
+| Baud Rate   | Supported integer range, default 115200                                                     | Error            |
+| Protocol    | `rfc2217`, `telnet`, or supported `ser2net` accepter mode                                   | Error            |
+| Max Clients | 1-1000                                                                                      | Error            |
+| Match rule  | USB serial/location required unless COM-only fallback is explicit                           | Warning or Error |
+| Enabled     | Disabled mappings do not block port uniqueness unless configured to reserve ports           | Info             |
 
 Status model:
 
@@ -153,11 +153,11 @@ public enum MappingStatus
 
 Badge meanings:
 
-| Badge | Meaning |
-|-------|---------|
-| Green `Running` | Mapping is enabled, resolved to a COM port, generated into config, and observed active after service restart |
-| Yellow `Configured` | Mapping is saved but service has not picked it up, device is absent, or restart is pending |
-| Red `Error` | Mapping cannot be generated or activated due to validation, unresolved device, service failure, or TCP conflict |
+| Badge               | Meaning                                                                                                         |
+| ------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Green `Running`     | Mapping is enabled, resolved to a COM port, generated into config, and observed active after service restart    |
+| Yellow `Configured` | Mapping is saved but service has not picked it up, device is absent, or restart is pending                      |
+| Red `Error`         | Mapping cannot be generated or activated due to validation, unresolved device, service failure, or TCP conflict |
 
 ## 4. Component Hierarchy
 
@@ -242,11 +242,11 @@ The top area has three layers:
 
 Primary toolbar behavior:
 
-| Button | Enabled when | Result |
-|--------|--------------|--------|
-| Refresh Devices | Always | Updates device list and mapping resolution |
-| Save | Mapping state is dirty and valid | Saves `mappings.json` and generates `windows.yml` |
-| Restart Service | Saved config exists and service is installed | Restarts service and refreshes status |
+| Button          | Enabled when                                 | Result                                            |
+| --------------- | -------------------------------------------- | ------------------------------------------------- |
+| Refresh Devices | Always                                       | Updates device list and mapping resolution        |
+| Save            | Mapping state is dirty and valid             | Saves `mappings.json` and generates `windows.yml` |
+| Restart Service | Saved config exists and service is installed | Restarts service and refreshes status             |
 
 Tools menu:
 
@@ -314,14 +314,14 @@ TCP port 3001 is already used by rack-1-console.
 
 Quick-create defaults:
 
-| Field | Default |
-|-------|---------|
-| Alias | `com4-console` |
-| TCP Port | Next free port from `3001` |
-| Baud Rate | `115200` |
-| Protocol | `rfc2217` if available, otherwise `telnet` |
-| Max Clients | `10` |
-| Enabled | `true` |
+| Field       | Default                                    |
+| ----------- | ------------------------------------------ |
+| Alias       | `com4-console`                             |
+| TCP Port    | Next free port from `3001`                 |
+| Baud Rate   | `115200`                                   |
+| Protocol    | `rfc2217` if available, otherwise `telnet` |
+| Max Clients | `10`                                       |
+| Enabled     | `true`                                     |
 
 ### Right Panel: Active Service Status
 
@@ -398,11 +398,10 @@ The current WinForms `ManagerForm` can remain as a fallback during migration. Th
 
 Recommended migration phases:
 
-| Phase | Scope | Acceptance |
-|-------|-------|------------|
-| UI-1 | Add WinUI shell, toolbar, workflow strip, three-panel layout using mock view models | App opens and resizes correctly |
-| UI-2 | Bind real device discovery and mapping load/save | Refresh, quick-create, edit, save work |
-| UI-3 | Add validation, badges, status bar, and Tools menu | Duplicate TCP port and unresolved device are visible before save |
-| UI-4 | Wire service state and restart flow | Running/configured/error states match service reality |
-| UI-5 | Add drag-and-drop quick-create and Automation placeholder | Device-to-mapping drag creates default mapping |
-
+| Phase | Scope                                                                               | Acceptance                                                       |
+| ----- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| UI-1  | Add WinUI shell, toolbar, workflow strip, three-panel layout using mock view models | App opens and resizes correctly                                  |
+| UI-2  | Bind real device discovery and mapping load/save                                    | Refresh, quick-create, edit, save work                           |
+| UI-3  | Add validation, badges, status bar, and Tools menu                                  | Duplicate TCP port and unresolved device are visible before save |
+| UI-4  | Wire service state and restart flow                                                 | Running/configured/error states match service reality            |
+| UI-5  | Add drag-and-drop quick-create and Automation placeholder                           | Device-to-mapping drag creates default mapping                   |

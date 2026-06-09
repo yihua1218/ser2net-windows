@@ -20,22 +20,22 @@
 
 主要 persona：
 
-| Persona | 需求 | UI 影響 |
-|---------|------|---------|
-| Embedded engineer | 快速把已知 USB console 映射到固定 TCP port | 優先呈現 device list、mapping table、drag-to-create、清楚 service state |
-| Lab operator | 在交付連線前確認哪些 console 正在運作 | 使用 badges、status summary、resolved COM/TCP visibility |
-| AI agent / automation | 產生可重複 config 並偵測衝突 | 保持可命令化 state model，並保留 Automation panel |
-| New user | 理解必要操作順序 | 加入 workflow stepper，並依 prerequisite 啟用/停用 action |
+| Persona               | 需求                                       | UI 影響                                                              |
+|-----------------------|--------------------------------------------|----------------------------------------------------------------------|
+| Embedded engineer     | 快速把已知 USB console 映射到固定 TCP port | 優先呈現 device list、mapping table、drag-to-create、清楚 service state |
+| Lab operator          | 在交付連線前確認哪些 console 正在運作      | 使用 badges、status summary、resolved COM/TCP visibility               |
+| AI agent / automation | 產生可重複 config 並偵測衝突               | 保持可命令化 state model，並保留 Automation panel                     |
+| New user              | 理解必要操作順序                           | 加入 workflow stepper，並依 prerequisite 啟用/停用 action             |
 
 目前痛點與設計回應：
 
-| 痛點 | 重構回應 |
-|------|----------|
-| 太多操作被放在同一層級 | Main toolbar 只保留 Refresh Devices、Save、Restart Service |
-| Mapping workflow 不明顯 | 加入四步驟 workflow strip 與 contextual empty states |
-| 重要狀態難辨識 | 加入 status badges 與右側 service status panel |
-| Configuration panel 太小 | 把 mapping editor 提升成中間主面板 |
-| 新使用者不知道操作順序 | Workflow strip 與 primary buttons 直接反映必要順序 |
+| 痛點                     | 重構回應                                                 |
+|--------------------------|----------------------------------------------------------|
+| 太多操作被放在同一層級   | Main toolbar 只保留 Refresh Devices、Save、Restart Service |
+| Mapping workflow 不明顯  | 加入四步驟 workflow strip 與 contextual empty states     |
+| 重要狀態難辨識           | 加入 status badges 與右側 service status panel           |
+| Configuration panel 太小 | 把 mapping editor 提升成中間主面板                       |
+| 新使用者不知道操作順序   | Workflow strip 與 primary buttons 直接反映必要順序       |
 
 ## 2. Wireframe Mockup
 
@@ -90,16 +90,16 @@ windows/
 
 建議實作 stack：
 
-| 區域 | 建議 |
-|------|------|
-| UI framework | WinUI 3 / Windows App SDK |
-| Pattern | MVVM with observable view models |
-| State | 單一 `ManagerWorkspaceViewModel`，再拆出各 panel state |
-| Commands | `ICommand` / relay commands for Refresh, Save, Restart, Generate |
-| Validation | `MappingEditorViewModel` 實作 `INotifyDataErrorInfo` |
-| Drag-and-drop | `ListViewBase.CanDragItems` 與 mapping list 的 `Drop` handler |
-| Status badges | `InfoBadge`、colored `Border` 或自訂 `StatusBadge` control |
-| Tools menu | 依最終 shell 使用 `MenuBar` 或 `AppBarButton` flyout |
+| 區域          | 建議                                                                       |
+|---------------|----------------------------------------------------------------------------|
+| UI framework  | WinUI 3 / Windows App SDK                                                  |
+| Pattern       | MVVM with observable view models                                           |
+| State         | 單一 `ManagerWorkspaceViewModel`，再拆出各 panel state                      |
+| Commands      | `ICommand` / relay commands for Refresh, Save, Restart, Generate           |
+| Validation    | `MappingEditorViewModel` 實作 `INotifyDataErrorInfo`                       |
+| Drag-and-drop | `ListViewBase.CanDragItems` 與 mapping list 的 `Drop` handler              |
+| Status badges | `InfoBadge`、colored `Border` 或自訂 `StatusBadge` control                  |
+| Tools menu    | 依最終 shell 使用 `MenuBar` 或 `AppBarButton` flyout                       |
 | Accessibility | Named controls、keyboard order、AutomationProperties、high-contrast resources |
 
 主要流程：
@@ -130,15 +130,15 @@ windows/
 
 Validation rules：
 
-| Field | Rule | Severity |
-|-------|------|----------|
-| Alias | Required、unique、YAML anchor safe | Error |
-| TCP Port | 1-65535、enabled mappings 之間唯一、可偵測時不得被其他 process 佔用 | Error |
-| Baud Rate | 支援的 integer range，預設 115200 | Error |
-| Protocol | `rfc2217`、`telnet` 或支援的 `ser2net` accepter mode | Error |
-| Max Clients | 1-1000 | Error |
-| Match rule | 除非明確使用 COM-only fallback，否則需要 USB serial/location | Warning 或 Error |
-| Enabled | Disabled mapping 不阻擋 port uniqueness，除非設定為保留 port | Info |
+| Field       | Rule                                                              | Severity         |
+|-------------|-------------------------------------------------------------------|------------------|
+| Alias       | Required、unique、YAML anchor safe                                  | Error            |
+| TCP Port    | 1-65535、enabled mappings 之間唯一、可偵測時不得被其他 process 佔用 | Error            |
+| Baud Rate   | 支援的 integer range，預設 115200                                  | Error            |
+| Protocol    | `rfc2217`、`telnet` 或支援的 `ser2net` accepter mode               | Error            |
+| Max Clients | 1-1000                                                            | Error            |
+| Match rule  | 除非明確使用 COM-only fallback，否則需要 USB serial/location       | Warning 或 Error |
+| Enabled     | Disabled mapping 不阻擋 port uniqueness，除非設定為保留 port       | Info             |
 
 Status model：
 
@@ -153,11 +153,11 @@ public enum MappingStatus
 
 Badge 意義：
 
-| Badge | 意義 |
-|-------|------|
-| Green `Running` | Mapping 已 enabled、已 resolve 到 COM port、已產生到 config，且 service restart 後觀測為 active |
-| Yellow `Configured` | Mapping 已儲存，但 service 尚未套用、device 缺席，或需要 restart |
-| Red `Error` | 因 validation、unresolved device、service failure 或 TCP conflict 導致無法產生或啟動 |
+| Badge               | 意義                                                                                         |
+|---------------------|----------------------------------------------------------------------------------------------|
+| Green `Running`     | Mapping 已 enabled、已 resolve 到 COM port、已產生到 config，且 service restart 後觀測為 active |
+| Yellow `Configured` | Mapping 已儲存，但 service 尚未套用、device 缺席，或需要 restart                                |
+| Red `Error`         | 因 validation、unresolved device、service failure 或 TCP conflict 導致無法產生或啟動           |
 
 ## 4. Component Hierarchy
 
@@ -242,11 +242,11 @@ Top area 分三層：
 
 Primary toolbar 行為：
 
-| Button | Enabled when | Result |
-|--------|--------------|--------|
-| Refresh Devices | 永遠可用 | 更新 device list 與 mapping resolution |
-| Save | Mapping state dirty 且 valid | 儲存 `mappings.json` 並產生 `windows.yml` |
-| Restart Service | Saved config 存在且 service 已安裝 | 重啟 service 並重新整理 status |
+| Button          | Enabled when                       | Result                                    |
+|-----------------|------------------------------------|-------------------------------------------|
+| Refresh Devices | 永遠可用                           | 更新 device list 與 mapping resolution    |
+| Save            | Mapping state dirty 且 valid       | 儲存 `mappings.json` 並產生 `windows.yml` |
+| Restart Service | Saved config 存在且 service 已安裝 | 重啟 service 並重新整理 status            |
 
 Tools menu：
 
@@ -314,14 +314,14 @@ TCP port 3001 is already used by rack-1-console.
 
 Quick-create defaults：
 
-| Field | Default |
-|-------|---------|
-| Alias | `com4-console` |
-| TCP Port | 從 `3001` 起算的下一個 free port |
-| Baud Rate | `115200` |
-| Protocol | 可用時使用 `rfc2217`，否則 `telnet` |
-| Max Clients | `10` |
-| Enabled | `true` |
+| Field       | Default                            |
+|-------------|------------------------------------|
+| Alias       | `com4-console`                     |
+| TCP Port    | 從 `3001` 起算的下一個 free port   |
+| Baud Rate   | `115200`                           |
+| Protocol    | 可用時使用 `rfc2217`，否則 `telnet` |
+| Max Clients | `10`                               |
+| Enabled     | `true`                             |
 
 ### Right Panel: Active Service Status
 
@@ -398,11 +398,10 @@ Focus and errors：
 
 建議 migration phases：
 
-| Phase | Scope | Acceptance |
-|-------|-------|------------|
-| UI-1 | 加入 WinUI shell、toolbar、workflow strip、三欄 layout，先用 mock view models | App 可開啟且 resize 正常 |
-| UI-2 | 綁定真實 device discovery 與 mapping load/save | Refresh、quick-create、edit、save 可運作 |
-| UI-3 | 加入 validation、badges、status bar、Tools menu | Save 前可看見 duplicate TCP port 與 unresolved device |
-| UI-4 | 接上 service state 與 restart flow | Running/configured/error states 對應真實 service 狀態 |
-| UI-5 | 加入 drag-and-drop quick-create 與 Automation placeholder | Device 拖到 mapping list 可建立 default mapping |
-
+| Phase | Scope                                                                     | Acceptance                                            |
+|-------|---------------------------------------------------------------------------|-------------------------------------------------------|
+| UI-1  | 加入 WinUI shell、toolbar、workflow strip、三欄 layout，先用 mock view models | App 可開啟且 resize 正常                              |
+| UI-2  | 綁定真實 device discovery 與 mapping load/save                            | Refresh、quick-create、edit、save 可運作                 |
+| UI-3  | 加入 validation、badges、status bar、Tools menu                              | Save 前可看見 duplicate TCP port 與 unresolved device |
+| UI-4  | 接上 service state 與 restart flow                                        | Running/configured/error states 對應真實 service 狀態 |
+| UI-5  | 加入 drag-and-drop quick-create 與 Automation placeholder                 | Device 拖到 mapping list 可建立 default mapping       |
