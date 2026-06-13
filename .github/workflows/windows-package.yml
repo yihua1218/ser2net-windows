@@ -153,8 +153,11 @@ jobs:
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           $version = "${{ steps.version.outputs.value }}"
-          & $iscc "/DMyAppVersion=$version" "/DSourceDir=dist\Ser2Net-framework" "/DMyOutputBaseFilename=Ser2Net-$version-win64" installer\ser2net.iss
-          & $iscc "/DMyAppVersion=$version" "/DSourceDir=dist\Ser2Net-runtime" "/DMyOutputBaseFilename=Ser2Net-$version-win64-runtime" installer\ser2net.iss
+          $outputDir = (New-Item -ItemType Directory -Force dist\installer).FullName
+          $frameworkSource = (Resolve-Path dist\Ser2Net-framework).Path
+          $runtimeSource = (Resolve-Path dist\Ser2Net-runtime).Path
+          & $iscc "/DMyAppVersion=$version" "/DSourceDir=$frameworkSource" "/DMyOutputBaseFilename=Ser2Net-$version-win64" "/O$outputDir" installer\ser2net.iss
+          & $iscc "/DMyAppVersion=$version" "/DSourceDir=$runtimeSource" "/DMyOutputBaseFilename=Ser2Net-$version-win64-runtime" "/O$outputDir" installer\ser2net.iss
 
       - name: Build portable zips
         run: |

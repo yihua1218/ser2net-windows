@@ -11,7 +11,7 @@
 #define MyAppURL "https://github.com/cminyard/ser2net"
 #endif
 #ifndef SourceDir
-#define SourceDir "dist\Ser2Net"
+#define SourceDir "..\dist\Ser2Net"
 #endif
 #ifndef MyOutputBaseFilename
 #define MyOutputBaseFilename "Ser2Net-" + MyAppVersion + "-win64"
@@ -34,7 +34,7 @@ DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 PrivilegesRequired=admin
-OutputDir=dist\installer
+OutputDir=..\dist\installer
 OutputBaseFilename={#MyOutputBaseFilename}
 SetupIconFile=..\windows\Ser2Net.Tray\Assets\Ser2Net.ico
 UninstallDisplayIcon={app}\bin\Ser2Net.Tray.exe
