@@ -12,12 +12,13 @@
 - `dist/installer/Ser2Net-<version>-win64-runtime.exe` self-contained Inno Setup 安裝程式
 - `dist/installer/Ser2Net-<version>-win64-portable.zip` framework-dependent portable zip
 - `dist/installer/Ser2Net-<version>-win64-runtime-portable.zip` self-contained portable zip
+- `dist/installer/Ser2Net-<version>-win64-SHA256SUMS.txt` SHA-256 checksum 清單
 
 ## 觸發條件
 
-- Push 到 `main`、`master` 或 `win64`
+- Push 到 `main` 或 `master`
 - Pull request
-- 手動執行 `workflow_dispatch`
+- 手動執行 `workflow_dispatch`，可選擇只建 artifact 或建立 GitHub Release
 - 符合 `v*` 的 tag
 
 ## Artifacts
@@ -34,18 +35,43 @@ artifact 內容包含：
 - `Ser2Net-<version>-win64-runtime.exe`
 - `Ser2Net-<version>-win64-portable.zip`
 - `Ser2Net-<version>-win64-runtime-portable.zip`
+- `Ser2Net-<version>-win64-SHA256SUMS.txt`
 - `dll-inventory.txt`
 
 ## Release 發佈
 
-當 workflow 是由符合 `v*` 的 tag 觸發時，會把 installers 和 portable zips 上傳到該 tag 對應的 GitHub Release。
+workflow 只會在所有 package 驗證與 checksum 步驟都成功後發佈 release。Release tag 必須與 `external/ser2net/configure.ac` 內的 upstream package 版本完全一致，格式如下：
 
-範例：
+```text
+v<version>-win64
+```
+
+例如 Ser2Net `4.6.7` 必須使用 `v4.6.7-win64`。如果 tag 與 binary version metadata 不一致，workflow 會在發佈前失敗，避免建立版本標示錯誤的 release。
+
+如果 release tag 已存在，它必須指向這次 build 的 commit。workflow 不會用另一個 commit 的產物覆蓋同名 release assets。
+
+### 從 Actions 頁面發佈
+
+1. 開啟 **Actions**，選取 **Windows Package**。
+2. 選擇 **Run workflow**，並選取要發佈的 commit 或 branch。
+3. 將 `publish_release` 設為 `true`。
+4. 輸入正確的 `release_tag`，例如 `v4.6.7-win64`。
+5. 執行 workflow。
+
+GitHub Actions 會在所選 commit 建立 tag、建立包含自動產生 release notes 的 release，並上傳兩個 installers、兩個 portable zip files 與 SHA-256 checksum 清單。
+
+如果只需要 build artifact，請將 `publish_release` 保持為 `false`。
+
+### 透過 push tag 發佈
+
+仍可透過 push 格式正確的 tag 發佈：
 
 ```sh
 git tag v4.6.7-win64
 git push origin v4.6.7-win64
 ```
+
+建立 tag 前，應先確認相同 commit 已通過一般 `main` build 或手動 artifact-only build。
 
 ## Gensio 來源
 

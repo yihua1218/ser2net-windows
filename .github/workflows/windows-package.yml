@@ -9,6 +9,16 @@ on:
       - "v*"
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: Publish a GitHub Release after the package passes validation
+        required: true
+        default: false
+        type: boolean
+      release_tag:
+        description: Release tag; must be v<package-version>-win64
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -29,6 +39,7 @@ jobs:
       - name: Check out Windows distribution source
         uses: actions/checkout@v6
         with:
+          fetch-depth: 0
           submodules: recursive
 
       - name: Set up .NET SDK
@@ -68,14 +79,28 @@ jobs:
           Copy-Item -Recurse dist\Ser2Net dist\Ser2Net-framework
           Copy-Item -Recurse dist\Ser2Net dist\Ser2Net-runtime
 
-      - name: Read package version
+      - name: Read and validate package version
         id: version
+        env:
+          REQUESTED_PUBLISH_RELEASE: ${{ inputs.publish_release }}
+          REQUESTED_RELEASE_TAG: ${{ inputs.release_tag }}
+        run: scripts\resolve-release-metadata.ps1
+
+      - name: Validate release tag target
+        if: steps.version.outputs.publish_release == 'true'
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.release_tag }}
         run: |
-          $configure = Get-Content external\ser2net\configure.ac -Raw
-          if ($configure -notmatch 'AC_INIT\(\[ser2net\],\[(?<version>[^\]]+)\]') {
-            throw "Unable to read ser2net version from external/ser2net/configure.ac"
+          $existingTag = git tag --list $env:RELEASE_TAG
+          if ($existingTag) {
+            $tagCommit = git rev-list -n 1 $env:RELEASE_TAG
+            if ($LASTEXITCODE -ne 0) {
+              throw "Unable to resolve existing release tag '$env:RELEASE_TAG'."
+            }
+            if ($tagCommit -ne $env:GITHUB_SHA) {
+              throw "Release tag '$env:RELEASE_TAG' already points to '$tagCommit', not '$env:GITHUB_SHA'."
+            }
           }
-          "value=$($Matches.version)" >> $env:GITHUB_OUTPUT
 
       - name: Publish Windows service and tray tools without .NET runtime
         run: |
@@ -172,6 +197,26 @@ jobs:
             -DestinationPath "dist\installer\Ser2Net-$version-win64-runtime-portable.zip" `
             -Force
 
+      - name: Create SHA-256 checksums
+        run: |
+          $version = "${{ steps.version.outputs.value }}"
+          $assets = @(
+            "dist\installer\Ser2Net-$version-win64.exe",
+            "dist\installer\Ser2Net-$version-win64-runtime.exe",
+            "dist\installer\Ser2Net-$version-win64-portable.zip",
+            "dist\installer\Ser2Net-$version-win64-runtime-portable.zip"
+          )
+          $lines = foreach ($asset in $assets) {
+            if (-not (Test-Path -LiteralPath $asset -PathType Leaf)) {
+              throw "Release asset is missing: $asset"
+            }
+            $hash = (Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $([IO.Path]::GetFileName($asset))"
+          }
+          $checksumPath = "dist\installer\Ser2Net-$version-win64-SHA256SUMS.txt"
+          Set-Content -LiteralPath $checksumPath -Value $lines -Encoding ascii
+          Get-Content -LiteralPath $checksumPath
+
       - name: Upload Windows package artifacts
         uses: actions/upload-artifact@v6
         with:
@@ -181,15 +226,22 @@ jobs:
             dist/installer/Ser2Net-${{ steps.version.outputs.value }}-win64-runtime.exe
             dist/installer/Ser2Net-${{ steps.version.outputs.value }}-win64-portable.zip
             dist/installer/Ser2Net-${{ steps.version.outputs.value }}-win64-runtime-portable.zip
+            dist/installer/Ser2Net-${{ steps.version.outputs.value }}-win64-SHA256SUMS.txt
             dist/Ser2Net-framework/docs/dll-inventory.txt
           if-no-files-found: error
 
       - name: Publish GitHub Release assets
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+        if: steps.version.outputs.publish_release == 'true'
+        uses: softprops/action-gh-release@v3
         with:
+          tag_name: ${{ steps.version.outputs.release_tag }}
+          target_commitish: ${{ github.sha }}
+          name: Ser2Net ${{ steps.version.outputs.value }} for Windows
+          generate_release_notes: true
+          fail_on_unmatched_files: true
           files: |
             dist/installer/Ser2Net-${{ steps.version.outputs.value }}-win64.exe
             dist/installer/Ser2Net-${{ steps.version.outputs.value }}-win64-runtime.exe
             dist/installer/Ser2Net-${{ steps.version.outputs.value }}-win64-portable.zip
             dist/installer/Ser2Net-${{ steps.version.outputs.value }}-win64-runtime-portable.zip
+            dist/installer/Ser2Net-${{ steps.version.outputs.value }}-win64-SHA256SUMS.txt
